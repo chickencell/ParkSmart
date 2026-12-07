@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ParkSmart</title>
+
+  <!-- Leaflet 1.9.4, bundled in lib/ so the app works without a CDN -->
+  <link rel="stylesheet" href="lib/leaflet/leaflet.css">
+  <script src="lib/leaflet/leaflet.js"></script>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+
+    <!-- Screen 1: Campus Map -->
+    <section id="screen-map" class="screen active" data-name="Campus Map">
+      <header><h1>ParkSmart</h1></header>
+      <button id="search-bar" class="search-bar" data-log="Search bar">&#128269; Where are you going?</button>
+      <div class="chips">
+        <span id="dest-chip" class="chip dest" hidden>
+          Going to <b id="dest-name"></b>
+          <button id="dest-clear" aria-label="Clear destination" data-log="Clear destination">&times;</button>
+        </span>
+        <label class="chip permit">
+          <span class="sr-only">Your permit</span>
+          <select id="permit-select" data-log="Permit filter"></select>
+        </label>
+      </div>
+      <div class="map-wrap">
+        <div id="map" aria-label="Campus map with parking lots"></div>
+        <p id="tile-note" class="tile-note" hidden>Street map needs an internet connection. Lots still work.</p>
+
+        <!-- Lot preview card (opens when a lot marker is tapped) -->
+        <div id="preview" class="preview" hidden>
+          <button id="preview-close" class="close" aria-label="Close preview" data-log="Close preview">&times;</button>
+          <h2><span id="pv-name"></span> <span id="pv-badge" class="badge"></span></h2>
+          <p><b id="pv-count"></b> of <span id="pv-cap"></span> spots open</p>
+          <div class="bar"><div id="pv-bar"></div></div>
+          <p class="muted" id="pv-meta"></p>
+          <button id="pv-details" class="primary" data-log="See details">See details</button>
+        </div>
+      </div>
+      <div class="legend" aria-label="Map legend">
+        <span><i class="sym open">&#9679;</i>Open</span>
+        <span><i class="sym almost">&#9650;</i>Almost full</span>
+        <span><i class="sym full">&#9632;</i>Full</span>
+      </div>
+      <p class="hint"><span class="updated"></span> &middot; Tap a lot to preview it</p>
+    </section>
+
+    <!-- Screen 2: Find a Building -->
+    <section id="screen-search" class="screen" data-name="Find a Building">
+      <header><button class="back" aria-label="Back" data-log="Back">&lsaquo;</button><h1>Find a Building</h1></header>
+      <input id="search-input" type="search" placeholder="Type a building name" autocomplete="off" data-log="Search field">
+      <div id="recent-wrap" hidden>
+        <h3 class="section">Recent</h3>
+        <ul id="recent-list" class="list"></ul>
+      </div>
+      <h3 class="section">All buildings</h3>
+      <ul id="building-list" class="list"></ul>
+    </section>
+
+    <!-- Screen 3: Best Lots -->
+    <section id="screen-lots" class="screen" data-name="Best Lots">
+      <header><button class="back" aria-label="Back" data-log="Back">&lsaquo;</button><h1 id="lots-title">Parking</h1></header>
+      <div id="full-banner" class="full-banner" hidden></div>
+      <p class="hint" id="lots-hint">Shortest walk first. Lots with only a few spots left go last.</p>
+      <div id="lot-cards"></div>
+      <p class="hint" id="lots-foot"></p>
+      <button id="lots-map" class="secondary" data-log="Show on map">Show on map</button>
+      <p class="hint"><span class="updated"></span></p>
+    </section>
+
+    <!-- Screen 4: Lot Info -->
+    <section id="screen-info" class="screen" data-name="Lot Info">
+      <header><button class="back" aria-label="Back" data-log="Back">&lsaquo;</button><h1 id="info-title">Lot</h1></header>
+      <p id="info-dest" class="dest-line" hidden></p>
+      <div class="card">
+        <span id="info-status" class="badge"></span>
+        <p class="big"><span id="info-count"></span> <small>spots open</small></p>
+        <div class="bar"><div id="info-bar"></div></div>
+        <p class="muted small"><span class="updated"></span></p>
+      </div>
+      <table class="facts">
+        <tr><th>Permit</th><td id="info-permit"></td></tr>
+        <tr><th>Walk to</th><td id="info-walk"></td></tr>
+      </table>
+      <a id="info-directions" class="primary" target="_blank" rel="noopener" data-log="Get Directions">Get Directions</a>
+      <p class="hint">(opens your maps app)</p>
+      <button id="info-home" class="secondary" data-log="Back to map">Back to map</button>
+    </section>
+
+    <div id="toast" role="status"></div>
+  </div>
+
+  <!-- Facilitator panel: only shown with ?test=1 in the address -->
+  <aside id="facilitator" hidden>
+    <button id="fac-toggle" class="fac-toggle">Test panel</button>
+    <div id="fac-body">
+      <h3>Facilitator</h3>
+      <label>Simulated hour
+        <select id="fac-hour"></select>
+      </label>
+      <label class="row"><input type="checkbox" id="fac-event"> Event night at the Arena</label>
+      <h3>Tap log <small id="fac-count"></small></h3>
+      <p class="fac-note">Taps on things that aren't buttons are marked <b>NOT CLICKABLE</b>, which helps spot unexpected actions.</p>
+      <ol id="fac-log"></ol>
+      <div class="fac-actions">
+        <button id="fac-download">Download log</button>
+        <button id="fac-reset">New participant</button>
+      </div>
+    </div>
+  </aside>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
